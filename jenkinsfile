@@ -1,0 +1,27 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git 'https://github.com/Swapnil132029/resort-booking.git'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t resort-booking-app .'
+            }
+        }
+
+        stage('Deploy on EC2') {
+            steps {
+                sh '''
+                docker stop resort || true
+                docker rm resort || true
+                docker run -d --name resort -p 80:80 resort-booking-app
+                '''
+            }
+        }
+    }
+}
